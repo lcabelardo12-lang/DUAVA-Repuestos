@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DUAVA Repuestos</title>
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="./logo.jpg">
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js')}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F3F4F6;color:#1F2937;min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+
+.navbar{background:#111827;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;border-bottom:2px solid #EA580C}
+.nav-left{display:flex;align-items:center;gap:10px}
+.nav-logo{width:36px;height:36px;border-radius:8px;object-fit:contain}
+.nav-name{font-size:1.05rem;font-weight:800;color:#fff}
+.nav-name span{color:#EA580C}
+.nav-right{display:flex;align-items:center;gap:8px}
+.nav-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;padding:8px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap;text-decoration:none}
+.nav-btn:active{background:rgba(255,255,255,.2)}
+.nav-btn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+
+.banner-wrap{width:100%;max-width:1200px;margin:0 auto;aspect-ratio:16/9;overflow:hidden;background:#111827;box-shadow:0 4px 15px rgba(0,0,0,.3)}
+.banner-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+
+.about{max-width:800px;margin:0 auto;padding:28px 16px 20px}
+.about-title{text-align:center;font-size:1.5rem;font-weight:800;color:#111827;margin-bottom:4px}
+.about-line{width:40px;height:3px;background:#EA580C;margin:0 auto 18px;border-radius:2px}
+.about-grid{display:grid;gap:14px}
+.about-card{background:#fff;border-radius:14px;padding:20px;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.about-card h3{font-size:1.05rem;font-weight:800;color:#111827;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.about-card h3 .icon{width:32px;height:32px;background:#FFF7ED;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.about-card p{font-size:.88rem;color:#4B5563;line-height:1.7}
+
+.stats{display:flex;gap:10px;max-width:800px;margin:0 auto;padding:0 16px 24px}
+.stat{flex:1;background:#111827;border-radius:14px;padding:16px 8px;text-align:center;color:#fff}
+.stat .num{font-size:1.6rem;font-weight:800;color:#EA580C}
+.stat .lbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;opacity:.8;margin-top:2px}
+
+.search-section{max-width:800px;margin:0 auto;padding:0 16px 16px}
+.search-box{position:relative}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:#9CA3AF;fill:none;stroke-width:2;pointer-events:none}
+.search-box input{width:100%;padding:14px 18px 14px 44px;border:2px solid #E5E7EB;border-radius:14px;font-size:.95rem;outline:none;background:#fff;font-family:inherit;transition:border .2s}
+.search-box input:focus{border-color:#EA580C}
+.search-box input::placeholder{color:#9CA3AF}
+
+.sec-title{max-width:800px;margin:0 auto;padding:8px 16px 6px;font-size:.85rem;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:1.5px}
+
+.brands-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 24px;max-width:800px;margin:0 auto}
+@media(min-width:768px){.brands-grid{grid-template-columns:repeat(4,1fr)}}
+.brand-card{background:#fff;border:1px solid #E5E7EB;border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.brand-card:active{transform:scale(.97);box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.brand-card .ph{width:100%;aspect-ratio:1/1;overflow:hidden;background:#F3F4F6}
+.brand-card .ph img{width:100%;height:100%;object-fit:cover}
+.brand-card .ph .ph-letter{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#111827,#1F2937);color:#EA580C;font-size:2.2rem;font-weight:800}
+.brand-card .bi{padding:12px;text-align:center}
+.brand-card .bn{font-size:.92rem;font-weight:700;color:#111827}
+.brand-card .bs{font-size:.72rem;color:#6B7280;margin-top:2px}
+.brand-card .bc{display:inline-block;margin-top:6px;padding:3px 10px;background:#FFF7ED;color:#EA580C;border-radius:20px;font-size:.7rem;font-weight:700}
+
+.bhdr{background:#111827;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:52px;z-index:90;border-bottom:2px solid #EA580C}
+.bhdr .back{background:rgba(255,255,255,.12);border:none;color:#fff;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.bhdr .back svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2}
+.bhdr h2{color:#fff;font-size:1.15rem;font-weight:700;flex:1}
+
+.filters{max-width:800px;margin:0 auto;padding:10px 16px 4px}
+.f-label{font-size:.68rem;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:1.5px;padding:8px 0 4px}
+.f-row{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.f-row::-webkit-scrollbar{display:none}
+.f-pill{flex-shrink:0;padding:8px 16px;border:1.5px solid #E5E7EB;border-radius:20px;background:#fff;color:#374151;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .15s}
+.f-pill.active{background:#EA580C;color:#fff;border-color:#EA580C}
+
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 100px;max-width:800px;margin:0 auto}
+@media(min-width:768px){.products-grid{grid-template-columns:repeat(3,1fr)}}
+
+.prod-card{background:#fff;border:1px solid #E5E7EB;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.prod-card .ph{width:100%;aspect-ratio:1/1;overflow:hidden;background:#fff}
+.prod-card .ph img{width:100%;height:100%;object-fit:contain}
+.prod-card .ph .ph-i{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#F3F4F6;font-size:2.5rem}
+.prod-card .pi{padding:10px 12px;flex:1;display:flex;flex-direction:column}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-ok{background:#DCFCE7;color:#166534}
+.badge-er{background:#FEE2E2;color:#991B1B}
+.ref{font-size:.72rem;font-weight:700;color:#111827;margin-top:6px}
+.pname{font-size:.82rem;font-weight:600;color:#374151;margin-top:2px;line-height:1.3}
+.pmodel{font-size:.72rem;color:#6B7280;margin-top:2px}
+.pprice{font-size:1.15rem;font-weight:800;color:#EA580C;margin-top:auto;padding-top:8px}
+.btn-add{width:100%;padding:10px;background:#EA580C;color:#fff;border:none;border-radius:10px;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:8px;font-family:inherit}
+.btn-add:disabled{background:#D1D5DB;color:#9CA3AF;cursor:not-allowed}
+.btn-add:active:not(:disabled){transform:scale(.97)}
+
+.cart-bar{position:fixed;bottom:0;left:0;right:0;background:#111827;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:200;border-top:2px solid #EA580C}
+.cart-bar .ci{font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:6px}
+.cart-bar .ct{color:#EA580C;font-weight:800}
+.cart-bar button{background:#EA580C;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit}
+
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:500px;max-height:85vh;border-radius:20px 20px 0 0;overflow-y:auto;padding:20px}
+.modal h3{font-size:1.15rem;margin-bottom:16px;color:#111827}
+.ci-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F3F4F6}
+.ci-row .ci-info{flex:1}
+.ci-row .ci-name{font-size:.85rem;font-weight:600}
+.ci-row .ci-code{font-size:.72rem;color:#6B7280}
+.ci-row .ci-price{font-size:.88rem;font-weight:700;color:#EA580C}
+.qc{display:flex;gap:6px;align-items:center}
+.qb{width:30px;height:30px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.qt{display:flex;justify-content:space-between;padding:14px 0;font-size:1.15rem;font-weight:800}
+.btn-wa{width:100%;padding:14px;background:#25D366;color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.btn-cl{width:100%;padding:12px;background:#F3F4F6;color:#374151;border:none;border-radius:12px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px}
+
+.footer{background:#111827;color:#9CA3AF;text-align:center;padding:24px 16px;font-size:.75rem;letter-spacing:1px}
+
+.empty{text-align:center;padding:40px 20px;color:#9CA3AF;font-size:.9rem}
+.loading{text-align:center;padding:40px;color:#6B7280}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<div class="nav-left">
+<img class="nav-logo" src="./logo.jpg" alt="DUAVA" onerror="this.style.display='none'">
+<div class="nav-name">DUAVA <span>Repuestos</span></div>
+</div>
+<div class="nav-right">
+<a class="nav-btn" id="btnContact" href="#" target="_blank">
+<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+Contacto
+</a>
+<button class="nav-btn" onclick="sync()">
+<svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+</button>
+</div>
+</div>
+
+<div class="banner-wrap">
+<img src="./portada.jpg" alt="DUAVA Repuestos" loading="lazy" onerror="this.style.display='none'">
+</div>
+
+<div class="about">
+<div class="about-title">DUAVA Repuestos</div>
+<div class="about-line"></div>
+<div class="about-grid">
+<div class="about-card">
+<h3><div class="icon">&#128230;</div> Qui&eacute;nes somos</h3>
+<p>En DUAVA Repuestos nos dedicamos a suministrar piezas y componentes confiables para autos y motos en Cuba. Trabajamos con un cat&aacute;logo seleccionado de repuestos mec&aacute;nicos, el&eacute;ctricos y de mantenimiento para marcas de alta demanda como Suzuki, Isuzu, Hyundai y modelos de trabajo diario, asegurando compatibilidad real, durabilidad y entrega directa sin complicaciones.</p>
+</div>
+<div class="about-card">
+<h3><div class="icon">&#127919;</div> Misi&oacute;n</h3>
+<p>Mantener tu auto o moto siempre en marcha, ofreciendo repuestos seleccionados, precios justos y una atenci&oacute;n &aacute;gil y transparente que resuelva cada necesidad mec&aacute;nica con seguridad y rapidez.</p>
+</div>
+<div class="about-card">
+<h3><div class="icon">&#128161;</div> Visi&oacute;n</h3>
+<p>Consolidarnos en Cuba como el cat&aacute;logo de referencia en repuestos de autos y motos, reconocidos por la calidad comprobada de cada pieza, la claridad t&eacute;cnica de nuestro servicio y la confianza de mec&aacute;nicos y conductores en todo el pa&iacute;s.</p>
+</div>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat"><div class="num" id="statProducts">0</div><div class="lbl">Piezas</div></div>
+<div class="stat"><div class="num" id="statBrands">0</div><div class="lbl">Marcas</div></div>
+<div class="stat"><div class="num">24h</div><div class="lbl">Atenci&oacute;n</div></div>
+</div>
+
+<div class="search-section">
+<div class="search-box">
+<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<input id="searchInput" placeholder="Buscar por pieza, c&oacute;digo o modelo (ej: C240, AX-100, junta, buj&iacute;a)..." autocomplete="off" oninput="onSearch()">
+</div>
+</div>
+
+<div id="viewHome">
+<div class="sec-title">Marcas disponibles</div>
+<div class="brands-grid" id="brandsGrid"><div class="loading">Cargando cat&aacute;logo...</div></div>
+</div>
+
+<div id="viewBrand" class="hidden">
+<div class="bhdr">
+<button class="back" onclick="goHome()">
+<svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+Volver a Marcas
+</button>
+<h2 id="brandTitle"></h2>
+</div>
+<div class="filters">
+<div class="f-label">Tipo</div><div class="f-row" id="fTipo"></div>
+<div class="f-label">Modelo</div><div class="f-row" id="fModelo"></div>
+<div class="f-label">Categor&iacute;a</div><div class="f-row" id="fCat"></div>
+</div>
+<div class="products-grid" id="productsGrid"></div>
+</div>
+
+<div class="cart-bar hidden" id="cartBar">
+<div class="ci">&#128722; <span id="cartCount">0</span> art&iacute;culos &middot; Total: <span class="ct" id="cartTotal">$0.00</span></div>
+<button onclick="showCart()">Ver pedido</button>
+</div>
+
+<div class="mo hidden" id="cartModal">
+<div class="modal">
+<h3>&#128230; Pedido DUAVA Repuestos</h3>
+<div id="cartItems"></div>
+<div class="qt"><span>Total:</span><span id="cartModalTotal">$0.00</span></div>
+<input id="clientName" placeholder="Nombre del cliente (opcional)" style="width:100%;padding:12px 16px;border:2px solid #E5E7EB;border-radius:12px;font-size:.95rem;outline:none;margin-bottom:8px;font-family:inherit">
+<button class="btn-wa" onclick="sendWhatsApp()">&#128241; Enviar pedido por WhatsApp</button>
+<button class="btn-cl" onclick="hideCart()">Cerrar</button>
+</div>
+</div>
+
+<div class="footer">DUAVA REPUESTOS &middot; Piezas confiables para autos y motos &middot; Cuba</div>
+
+<script>
+// ═══════════════════════════════════════
+// CONFIGURACION
+// ═══════════════════════════════════════
+var URL_CSV_PRODUCTOS = 'https://docs.google.com/spreadsheets/d/14otfn6SLzrb1zmAT0Zplxem5l-XasxR4kJZqfmgPqBQ/gviz/tq?tqx=out:csv&sheet=Productos';
+var URL_CSV_MARCAS = 'https://docs.google.com/spreadsheets/d/14otfn6SLzrb1zmAT0Zplxem5l-XasxR4kJZqfmgPqBQ/gviz/tq?tqx=out:csv&sheet=Marcas';
+var TELEFONO_WHATSAPP = '5351234567';
+
+// ═══════════════════════════════════════
+// ESTADO
+// ═══════════════════════════════════════
+var productos = [];
+var marcas = [];
+var cart = [];
+var curBrand = null;
+var fil = { tipo: 'todos', modelo: 'todos', cat: 'todos' };
+var view = 'home';
+var telefonoSheet = '';
+
+// ═══════════════════════════════════════
+// UTILIDADES
+// ═══════════════════════════════════════
+function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function fmtP(v) { return '$' + (parseFloat(v) || 0).toFixed(2); }
+function convDrive(u) { if (!u) return ''; var m = u.match(/\/d\/([a-zA-Z0-9_-]+)/); if (m) return 'https://lh3.googleusercontent.com/d/' + m[1]; var m2 = u.match(/id=([a-zA-Z0-9_-]+)/); if (m2) return 'https://lh3.googleusercontent.com/d/' + m2[1]; return u; }
+function getPhone() { return telefonoSheet || TELEFONO_WHATSAPP; }
+function updateContactBtn() {
+  document.getElementById('btnContact').href = 'https://wa.me/' + getPhone() + '?text=' + encodeURIComponent('Hola, me interesa un repuesto de DUAVA Repuestos');
+}
+
+function parseCSV(t) {
+  if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+  var rows = [], row = [], f = '', eq = false;
+  for (var i = 0; i < t.length; i++) {
+    var c = t[i], nx = (i + 1 < t.length) ? t[i + 1] : '';
+    if (eq) { if (c === '"' && nx === '"') { f += '"'; i++; } else if (c === '"') { eq = false; } else f += c; }
+    else { if (c === '"') { eq = true; } else if (c === ',') { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && nx === '\n') i++; row.push(f); f = ''; if (row.length > 0) rows.push(row); row = []; } else f += c; }
+  }
+  row.push(f); if (row.length > 0) rows.push(row);
+  return rows;
+}
+
+function fetchCSV(url, cb) {
+  if (!url) { cb(null, []); return; }
+  fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function (t) { cb(null, parseCSV(t)); }).catch(function (e) { cb(e, null); });
+}
+
+function saveCache(k, d) { try { localStorage.setItem('dr_' + k, JSON.stringify(d)); } catch (e) { } }
+function loadCache(k) { try { return JSON.parse(localStorage.getItem('dr_' + k) || 'null'); } catch (e) { return null; } }
+
+// ═══════════════════════════════════════
+// CONSTRUIR DATOS
+// ═══════════════════════════════════════
+function buildProductos(rows) {
+  var list = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i]; if (!r[0] || !r[2]) continue;
+    if ((r[9] || '').trim().toLowerCase() !== 'activo') continue;
+    list.push({
+      id: r[0].trim(), codigo: (r[1] || '').trim(), nombre: (r[2] || '').trim(),
+      marca: (r[3] || '').trim(), tipo: (r[4] || '').trim(), modelo: (r[5] || '').trim(),
+      categoria: (r[6] || '').trim(), precio: parseFloat(r[7]) || 0,
+      stock: parseInt(r[8]) || 0, estado: (r[9] || '').trim(),
+      foto: convDrive((r[10] || '').trim()), notas: (r[11] || '').trim()
+    });
+  }
+  return list;
+}
+
+function buildMarcas(rows) {
+  var list = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i]; if (!r[0]) continue;
+    var phone = (r[5] || '').trim().replace(/[^0-9]/g, '');
+    if (phone && !telefonoSheet) telefonoSheet = phone;
+    if ((r[4] || '').trim().toLowerCase() !== 'activo') continue;
+    list.push({ marca: r[0].trim(), subtitulo: (r[1] || '').trim(), foto: convDrive((r[2] || '').trim()), orden: parseInt(r[3]) || 999 });
+  }
+  list.sort(function (a, b) { return a.orden - b.orden; });
+  return list;
+}
+
+// ═══════════════════════════════════════
+// CARGA Y SYNC
+// ═══════════════════════════════════════
+function loadData() {
+  var cached = loadCache('productos');
+  if (cached && cached.length) { productos = cached; render(); }
+  fetchCSV(URL_CSV_PRODUCTOS, function (e1, rows1) {
+    fetchCSV(URL_CSV_MARCAS, function (e2, rows2) {
+      if (rows1 && rows1.length) productos = buildProductos(rows1);
+      if (rows2 && rows2.length) marcas = buildMarcas(rows2);
+      saveCache('productos', productos);
+      saveCache('marcas', marcas);
+      updateContactBtn();
+      render();
+    });
+  });
+}
+
+function sync() {
+  telefonoSheet = '';
+  fetchCSV(URL_CSV_PRODUCTOS, function (e1, rows1) {
+    fetchCSV(URL_CSV_MARCAS, function (e2, rows2) {
+      if (rows1 && rows1.length) productos = buildProductos(rows1);
+      if (rows2 && rows2.length) marcas = buildMarcas(rows2);
+      saveCache('productos', productos);
+      saveCache('marcas', marcas);
+      updateContactBtn();
+      render();
+    });
+  });
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function render() {
+  document.getElementById('statProducts').textContent = productos.length;
+  document.getElementById('statBrands').textContent = marcas.length;
+  if (view === 'home') renderHome(); else renderBrand();
+}
+
+function renderHome() {
+  view = 'home';
+  document.getElementById('viewHome').classList.remove('hidden');
+  document.getElementById('viewBrand').classList.add('hidden');
+  var term = document.getElementById('searchInput').value.toLowerCase().trim();
+  var grid = document.getElementById('brandsGrid');
+  if (term) { renderSearch(term, grid); return; }
+  grid.className = 'brands-grid';
+  if (!marcas.length) { grid.innerHTML = '<div class="empty">No hay marcas disponibles</div>'; return; }
+  var h = '';
+  marcas.forEach(function (m) {
+    var count = productos.filter(function (p) { return p.marca === m.marca; }).length;
+    var ph = m.foto ? '<img src="' + esc(m.foto) + '" loading="lazy">' : '<div class="ph-letter">' + esc(m.marca.charAt(0)) + '</div>';
+    h += '<div class="brand-card" onclick="openBrand(\'' + esc(m.marca).replace(/'/g, "\\'") + '\')">';
+    h += '<div class="ph">' + ph + '</div>';
+    h += '<div class="bi"><div class="bn">' + esc(m.marca) + '</div>';
+    h += '<div class="bs">' + esc(m.subtitulo) + '</div>';
+    h += '<div class="bc">' + count + ' piezas</div></div></div>';
+  });
+  grid.innerHTML = h;
+}
+
+function renderSearch(term, grid) {
+  var results = productos.filter(function (p) {
+    return (p.nombre + ' ' + p.codigo + ' ' + p.notas + ' ' + p.modelo + ' ' + p.marca).toLowerCase().indexOf(term) >= 0;
+  });
+  grid.className = 'products-grid';
+  if (!results.length) { grid.innerHTML = '<div class="empty">Sin resultados para "' + esc(term) + '"</div>'; return; }
+  var h = ''; results.forEach(function (p) { h += prodCard(p); });
+  grid.innerHTML = h;
+}
+
+function openBrand(brand) {
+  curBrand = brand; view = 'brand';
+  fil = { tipo: 'todos', modelo: 'todos', cat: 'todos' };
+  document.getElementById('searchInput').value = '';
+  document.getElementById('viewHome').classList.add('hidden');
+  document.getElementById('viewBrand').classList.remove('hidden');
+  document.getElementById('brandTitle').textContent = brand;
+  buildFilters(); renderBrand();
+}
+
+function goHome() {
+  curBrand = null; view = 'home';
+  document.getElementById('searchInput').value = '';
+  renderHome(); window.scrollTo(0, 0);
+}
+
+function buildFilters() {
+  var prods = productos.filter(function (p) { return p.marca === curBrand; });
+  var tipos = {}, modelos = {}, cats = {};
+  prods.forEach(function (p) { if (p.tipo) tipos[p.tipo] = true; if (p.modelo) modelos[p.modelo] = true; if (p.categoria) cats[p.categoria] = true; });
+  var tl = Object.keys(tipos).sort(), ml = Object.keys(modelos).sort(), cl = Object.keys(cats).sort();
+  var hT = ''; if (tl.length > 1) { hT = '<button class="f-pill active" onclick="setF(\'tipo\',\'todos\',this)">Todos</button>'; tl.forEach(function (t) { hT += '<button class="f-pill" onclick="setF(\'tipo\',\'' + esc(t).replace(/'/g, "\\'") + '\',this)">' + esc(t) + '</button>'; }); }
+  document.getElementById('fTipo').innerHTML = hT;
+  document.getElementById('fTipo').parentElement.style.display = tl.length > 1 ? 'block' : 'none';
+  var hM = '<button class="f-pill active" onclick="setF(\'modelo\',\'todos\',this)">Todos</button>'; ml.forEach(function (m) { hM += '<button class="f-pill" onclick="setF(\'modelo\',\'' + esc(m).replace(/'/g, "\\'") + '\',this)">' + esc(m) + '</button>'; });
+  document.getElementById('fModelo').innerHTML = hM;
+  var hC = '<button class="f-pill active" onclick="setF(\'cat\',\'todos\',this)">Todas</button>'; cl.forEach(function (c) { hC += '<button class="f-pill" onclick="setF(\'cat\',\'' + esc(c).replace(/'/g, "\\'") + '\',this)">' + esc(c) + '</button>'; });
+  document.getElementById('fCat').innerHTML = hC;
+}
+
+function setF(key, val, btn) {
+  fil[key] = val;
+  var row = btn.parentElement;
+  row.querySelectorAll('.f-pill').forEach(function (b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderBrand();
+}
+
+function renderBrand() {
+  view = 'brand';
+  var term = document.getElementById('searchInput').value.toLowerCase().trim();
+  var prods = productos.filter(function (p) {
+    if (p.marca !== curBrand) return false;
+    if (fil.tipo !== 'todos' && p.tipo !== fil.tipo) return false;
+    if (fil.modelo !== 'todos' && p.modelo !== fil.modelo) return false;
+    if (fil.cat !== 'todos' && p.categoria !== fil.cat) return false;
+    if (term && (p.nombre + ' ' + p.codigo + ' ' + p.notas + ' ' + p.modelo).toLowerCase().indexOf(term) < 0) return false;
+    return true;
+  });
+  var grid = document.getElementById('productsGrid');
+  if (!prods.length) { grid.innerHTML = '<div class="empty">No hay piezas con estos filtros</div>'; return; }
+  var h = ''; prods.forEach(function (p) { h += prodCard(p); });
+  grid.innerHTML = h;
+}
+
+function prodCard(p) {
+  var h = '<div class="prod-card"><div class="ph">';
+  if (p.foto) h += '<img src="' + esc(p.foto) + '" loading="lazy">';
+  else h += '<div class="ph-i">&#128230;</div>';
+  h += '</div><div class="pi">';
+  h += '<div><span class="badge ' + (p.stock > 0 ? 'badge-ok' : 'badge-er') + '">' + (p.stock > 0 ? 'Disponible' : 'Agotado') + '</span></div>';
+  h += '<div class="ref">Ref: ' + esc(p.codigo) + '</div>';
+  h += '<div class="pname">' + esc(p.nombre) + '</div>';
+  h += '<div class="pmodel">' + esc(p.marca) + ' ' + esc(p.modelo) + '</div>';
+  h += '<div class="pprice">' + fmtP(p.precio) + '</div>';
+  h += '<button class="btn-add" onclick="addCart(\'' + esc(p.id) + '\')" ' + (p.stock <= 0 ? 'disabled' : '') + '>+ Agregar</button>';
+  h += '</div></div>';
+  return h;
+}
+
+function onSearch() {
+  if (view === 'home') { document.getElementById('brandsGrid').className = 'brands-grid'; renderHome(); }
+  else renderBrand();
+}
+
+// ═══════════════════════════════════════
+// CARRITO
+// ═══════════════════════════════════════
+function addCart(id) {
+  var p = productos.find(function (x) { return x.id === id; });
+  if (!p || p.stock <= 0) return;
+  var ex = cart.find(function (c) { return c.id === id; });
+  if (ex) { if (ex.cantidad < p.stock) ex.cantidad++; }
+  else cart.push({ id: p.id, codigo: p.codigo, nombre: p.nombre, precio: p.precio, cantidad: 1, max: p.stock });
+  updateCartBar();
+}
+
+function updateCartBar() {
+  var bar = document.getElementById('cartBar');
+  if (!cart.length) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  var count = 0, total = 0;
+  cart.forEach(function (c) { count += c.cantidad; total += c.precio * c.cantidad; });
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartTotal').textContent = fmtP(total);
+}
+
+function showCart() {
+  var el = document.getElementById('cartItems');
+  if (!cart.length) { el.innerHTML = '<div class="empty">El pedido est&aacute; vac&iacute;o</div>'; return; }
+  var h = '', total = 0;
+  cart.forEach(function (c, i) {
+    total += c.precio * c.cantidad;
+    h += '<div class="ci-row"><div class="ci-info"><div class="ci-name">' + esc(c.nombre) + '</div><div class="ci-code">Ref: ' + esc(c.codigo) + '</div></div>';
+    h += '<div class="qc"><button class="qb" onclick="chQty(' + i + ',-1)">-</button><span style="font-weight:700;min-width:20px;text-align:center">' + c.cantidad + '</span><button class="qb" onclick="chQty(' + i + ',1)">+</button></div>';
+    h += '<div class="ci-price">' + fmtP(c.precio * c.cantidad) + '</div>';
+    h += '<button class="qb" onclick="rmCart(' + i + ')" style="border-color:#FEE2E2;color:#DC2626">&#128465;</button></div>';
+  });
+  el.innerHTML = h;
+  document.getElementById('cartModalTotal').textContent = fmtP(total);
+  document.getElementById('cartModal').classList.remove('hidden');
+}
+
+function hideCart() { document.getElementById('cartModal').classList.add('hidden'); }
+function chQty(i, d) { if (d > 0 && cart[i].cantidad >= cart[i].max) return; cart[i].cantidad += d; if (cart[i].cantidad <= 0) cart.splice(i, 1); updateCartBar(); showCart(); }
+function rmCart(i) { cart.splice(i, 1); updateCartBar(); showCart(); }
+
+function sendWhatsApp() {
+  if (!cart.length) return;
+  var cliente = document.getElementById('clientName').value.trim();
+  var total = 0;
+  var msg = '*DUAVA Repuestos - Pedido*\n\n';
+  cart.forEach(function (c, i) {
+    var sub = c.precio * c.cantidad; total += sub;
+    msg += (i + 1) + '. ' + c.nombre + '\n   Ref: ' + c.codigo + '\n   Cant: ' + c.cantidad + ' x ' + fmtP(c.precio) + ' = ' + fmtP(sub) + '\n\n';
+  });
+  msg += '─────────────────\n*Total: ' + fmtP(total) + '*\n';
+  if (cliente) msg += '\nCliente: ' + cliente;
+  window.open('https://wa.me/' + getPhone() + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+updateContactBtn();
+loadData();
+</script>
+</body>
+</html>
