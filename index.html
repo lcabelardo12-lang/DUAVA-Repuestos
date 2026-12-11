@@ -530,7 +530,7 @@ function renderBrandView() {
 }
 
 function prodCard(p) {
-  var h = '<div class="prod-card" onclick="openDetail(\'' + esc(p.id) + '\')" style="cursor:pointer">';
+  var h = '<div class="prod-card" data-open="' + esc(p.id) + '" style="cursor:pointer">';
   h += '<div class="ph">';
   if (p.foto) h += '<img src="' + esc(p.foto) + '" loading="lazy" onerror="this.style.display=\'none\'">';
   else h += '<div class="ph-i">&#128230;</div>';
@@ -538,16 +538,17 @@ function prodCard(p) {
   h += '<div><span class="badge ' + (p.stock > 0 ? 'badge-ok' : 'badge-er') + '">' + (p.stock > 0 ? 'Disponible' : 'Agotado') + '</span></div>';
   h += '<div class="ref">Ref: ' + esc(p.codigo) + '</div>';
   h += '<div class="pname">' + esc(p.nombre) + '</div>';
-  h += '<div class="pmodel">' + esc(p.marca) + ' ' + esc(p.modelo) + '</div>';
+  h += '<div class="pmodel">' + esc(cap(p.marca)) + ' ' + esc(p.modelo) + '</div>';
   h += '<div class="pprice">' + fmtP(p.precio) + '</div>';
-  h += '<button class="btn-add" onclick="event.stopPropagation();addCart(\'' + esc(p.id) + '\')" ' + (p.stock <= 0 ? 'disabled' : '') + '>+ Agregar</button>';
+  h += '<button class="btn-add" data-add="' + esc(p.id) + '" ' + (p.stock <= 0 ? 'disabled' : '') + '>+ Agregar</button>';
   h += '</div></div>';
   return h;
 }
 
 function openDetail(id) {
+  id = String(id);
   var p = null;
-  for (var i = 0; i < productos.length; i++) { if (productos[i].id === id) { p = productos[i]; break; } }
+  for (var i = 0; i < productos.length; i++) { if (String(productos[i].id) === id) { p = productos[i]; break; } }
   if (!p) return;
   document.getElementById('detailTitle').textContent = p.nombre;
   var h = '';
@@ -570,7 +571,7 @@ function openDetail(id) {
     h += '<div class="detail-notes"><h4>Descripci&oacute;n / Especificaciones</h4><p>' + esc(p.notas) + '</p></div>';
   }
   h += '<div class="detail-price">' + fmtP(p.precio) + '</div>';
-  h += '<button class="detail-add" onclick="event.stopPropagation();addCart(\'' + esc(p.id) + '\')" ' + (p.stock <= 0 ? 'disabled' : '') + '>+ Agregar al pedido</button>';
+  h += '<button class="detail-add" data-detail-add="' + esc(p.id) + '" ' + (p.stock <= 0 ? 'disabled' : '') + '>+ Agregar al pedido</button>';
   document.getElementById('detailBody').innerHTML = h;
   document.getElementById('detailView').classList.add('show');
   document.body.style.overflow = 'hidden';
@@ -587,8 +588,9 @@ function onSearch() {
 }
 
 function addCart(id) {
+  id = String(id);
   var p = null;
-  for (var i = 0; i < productos.length; i++) { if (productos[i].id === id) { p = productos[i]; break; } }
+  for (var i = 0; i < productos.length; i++) { if (String(productos[i].id) === id) { p = productos[i]; break; } }
   if (!p || p.stock <= 0) return;
   var found = false;
   for (var i = 0; i < cart.length; i++) {
@@ -656,6 +658,29 @@ function sendWhatsApp() {
   if (cliente) msg += '\nCliente: ' + cliente;
   window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank');
 }
+
+document.addEventListener('click', function(e) {
+  var el = e.target;
+  while (el && el !== document.body) {
+    if (el.getAttribute) {
+      if (el.getAttribute('data-add') !== null) {
+        e.stopPropagation();
+        addCart(el.getAttribute('data-add'));
+        return;
+      }
+      if (el.getAttribute('data-detail-add') !== null) {
+        e.stopPropagation();
+        addCart(el.getAttribute('data-detail-add'));
+        return;
+      }
+      if (el.getAttribute('data-open') !== null) {
+        openDetail(el.getAttribute('data-open'));
+        return;
+      }
+    }
+    el = el.parentNode;
+  }
+});
 
 updatePhone();
 loadData();
