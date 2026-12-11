@@ -254,6 +254,7 @@ function norm(s) { return (s || '').trim().toLowerCase(); }
 function toImg(u) {
   u = (u || '').trim();
   if (!u) return '';
+  if (u.indexOf('lh3.googleusercontent.com') >= 0) return u;
   if (u.indexOf('http') === 0) {
     var m = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
     if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
@@ -289,14 +290,27 @@ function parseCSV(text) {
 }
 
 function loadSheet(url, callback) {
-  fetch(url, { redirect: 'follow', cache: 'no-store' })
-    .then(function (r) { return r.text(); })
+  var sep = url.indexOf('?') >= 0 ? '&' : '?';
+  fetch(url + sep + '_t=' + Date.now(), { redirect: 'follow', cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
     .then(function (txt) {
-      if (!txt || txt.indexOf('<html') >= 0 || txt.indexOf('<!DOCTYPE') >= 0) { callback([]); return; }
+      if (!txt || txt.indexOf('<html') >= 0 || txt.indexOf('<!DOCTYPE') >= 0) {
+        alert('Google Sheets devolvio HTML en vez de datos. Verifica que la hoja sea publica.');
+        callback([]);
+        return;
+      }
       var rows = parseCSV(txt);
+      if (!rows || rows.length < 2) {
+        alert('Google Sheets devolvio datos vacios. Revisa las pestanas Productos y Marcas.');
+        callback([]);
+        return;
+      }
       callback(rows);
     })
-    .catch(function () { callback([]); });
+    .catch(function (e) {
+      alert('Error al conectar con Google Sheets: ' + e.message);
+      callback([]);
+    });
 }
 
 function saveCache(k, v) { try { localStorage.setItem('dr_' + k, JSON.stringify(v)); } catch (e) {} }
@@ -376,6 +390,8 @@ function loadData() {
 
 function sync() {
   telefonoWA = '';
+  localStorage.removeItem('dr_productos');
+  localStorage.removeItem('dr_marcas');
   loadSheet(URL_CSV_PRODUCTOS, function (rows1) {
     loadSheet(URL_CSV_MARCAS, function (rows2) {
       if (rows1 && rows1.length > 1) productos = buildProductos(rows1);
